@@ -38,6 +38,18 @@ custom_fields:
   - Italiano: it
   - English: en
   default: de
+- keyname: cursed_mode
+  field_type: select
+  name: Cursed mode
+  description: Every so often, the forecast is replaced by something no meteorologist should ever have to report.
+  options:
+  - 'Off': 'off'
+  - Rarely (about 1 screen in 20): '20'
+  - Sometimes (about 1 screen in 8): '8'
+  - Often (about 1 screen in 3): '3'
+  - Always: '1'
+  default: 'off'
+  optional: true
 name: MeteoSwiss
 description: Swiss forecast by MeteoSwiss
 refresh_interval: 30

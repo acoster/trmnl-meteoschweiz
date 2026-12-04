@@ -10,6 +10,17 @@ MeteoSwiss data:
 
 Supported layouts: full, half horizontal, half vertical and quadrant. Labels in DE / FR / IT / EN.
 
+### Cursed mode
+
+Optional, off by default. Set **Cursed mode** to Rarely, Sometimes, Often or Always and, on roughly
+1 screen in 20 / 8 / 3 / every screen, the forecast is replaced by one of seven eldritch scenarios: a rain of frogs,
+fire and brimstone at 666°, an eternal night, the stars aligning, a meteor shower, the lake waking up, or
+Cthulhu himself, risen from R'lyeh.
+The title bar reads *MeteoAbyss*, the outlook climbs 111° a day to ∞, and the 24-hour curve heads off the chart.
+
+Liquid has no random numbers, so `src/shared.liquid` hashes the 10-minute observation time to decide whether a
+screen is cursed and which scenario it gets. `tests/plugin_spec.rb` repeats that hash to draw every scenario.
+
 ## Data source
 
 `https://app-prod-ws.meteoswiss-app.ch/v1/plzDetail?plz=<PLZ>00`, the JSON endpoint behind
