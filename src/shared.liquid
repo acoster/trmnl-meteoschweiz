@@ -18,6 +18,8 @@
     {%- assign t_level = "Degré" -%}
     {%- assign t_warn = "Vent,Orages,Pluie,Neige,Routes glissantes,Gel,Avertissement,Canicule,Avalanches,Séisme,Incendies de forêt,Crues" | split: "," -%}
     {%- assign t_warning = "Avertissement" -%}
+    {%- assign t_curse_warn = "Grenouilles,Soufre,Nuit éternelle,Astres alignés,Météores,Lac éveillé,Cthulhu" | split: "," -%}
+    {%- assign t_curse_line = "Grenouilles : 40 mm/h|Feu et soufre|Le soleil ne reviendra pas|Ph'nglui mglw'nafh fhtagn|Grêle de pierres ardentes|Ne regardez pas le lac|R'lyeh a refait surface" | split: "|" -%}
   {%- when "it" -%}
     {%- assign t_days = "dom,lun,mar,mer,gio,ven,sab" | split: "," -%}
     {%- assign t_today = "Oggi" -%}
@@ -26,6 +28,8 @@
     {%- assign t_level = "Grado" -%}
     {%- assign t_warn = "Vento,Temporali,Pioggia,Neve,Strade sdrucciolevoli,Gelo,Allerta,Canicola,Valanghe,Terremoto,Incendi boschivi,Piene" | split: "," -%}
     {%- assign t_warning = "Allerta" -%}
+    {%- assign t_curse_warn = "Rane,Zolfo,Notte eterna,Astri allineati,Meteore,Lago desto,Cthulhu" | split: "," -%}
+    {%- assign t_curse_line = "Pioggia di rane: 40 mm/h|Fuoco e zolfo|Il sole non tornerà|Ph'nglui mglw'nafh fhtagn|Grandine di pietre ardenti|Non guardate il lago|R'lyeh è riemersa" | split: "|" -%}
   {%- when "en" -%}
     {%- assign t_days = "Sun,Mon,Tue,Wed,Thu,Fri,Sat" | split: "," -%}
     {%- assign t_today = "Today" -%}
@@ -34,6 +38,8 @@
     {%- assign t_level = "Level" -%}
     {%- assign t_warn = "Wind,Thunderstorms,Rain,Snow,Slippery roads,Frost,Warning,Heat,Avalanches,Earthquake,Forest fire,Flood" | split: "," -%}
     {%- assign t_warning = "Warning" -%}
+    {%- assign t_curse_warn = "Frogs,Brimstone,Eternal night,Stars aligned,Meteors,Lake awake,Cthulhu" | split: "," -%}
+    {%- assign t_curse_line = "Frog rain: 40 mm/h|Fire and brimstone|The sun won't return|Ph'nglui mglw'nafh fhtagn|Burning stone hail|Do not look at the lake|R'lyeh has risen" | split: "|" -%}
   {%- else -%}
     {%- assign t_days = "So,Mo,Di,Mi,Do,Fr,Sa" | split: "," -%}
     {%- assign t_today = "Heute" -%}
@@ -42,6 +48,8 @@
     {%- assign t_level = "Stufe" -%}
     {%- assign t_warn = "Wind,Gewitter,Regen,Schnee,Strassenglätte,Frost,Warnung,Hitze,Lawinen,Erdbeben,Waldbrand,Hochwasser" | split: "," -%}
     {%- assign t_warning = "Warnung" -%}
+    {%- assign t_curse_warn = "Frösche,Schwefel,Ewige Nacht,Sternstand,Meteoriten,See erwacht,Cthulhu" | split: "," -%}
+    {%- assign t_curse_line = "Froschregen: 40 mm/h|Feuer und Schwefel|Die Sonne kehrt nie zurück|Ph'nglui mglw'nafh fhtagn|Glühender Steinhagel|Nicht in den See schauen|R'lyeh ist aufgetaucht" | split: "|" -%}
 {%- endcase -%}
 
 {%- assign has_data = false -%}
@@ -94,6 +102,70 @@
   {%- endif -%}
 {%- endif -%}
 
+{%- comment -%}
+  Cursed mode: on roughly 1 screen in N (N = the cursed_mode setting), an eldritch forecast replaces the real one.
+  Liquid has no random numbers, so the roll hashes the 10-minute observation slot (Knuth's multiplicative hash):
+  the same observation always rolls the same, consecutive ones look unrelated.
+  tests/plugin_spec.rb repeats this formula to draw every scenario: keep them in step.
+{%- endcomment -%}
+{%- assign brand = "MeteoSwiss" -%}
+{%- assign cursed = false -%}
+{%- assign curse_every = cf.cursed_mode | default: "off" -%}
+{%- if has_data and curse_every != "off" -%}
+  {%- assign curse_every = curse_every | plus: 0 | at_least: 1 -%}
+  {%- assign curse_hash = currentWeather.time | divided_by: 600000 | times: 2654435761 | modulo: 4294967296 -%}
+  {%- assign curse_roll = curse_hash | divided_by: 16777216 | modulo: curse_every -%}
+  {%- if curse_roll == 0 -%}{%- assign cursed = true -%}{%- endif -%}
+{%- endif -%}
+{%- if cursed -%}
+  {%- assign curse = curse_hash | divided_by: 65536 | modulo: 7 -%}
+  {%- assign curse_icons = "raindrops,fire,solar-eclipse,stars,meteor,tsunami,cthulhu,volcano,tornado,lunar-eclipse,earthquake,hurricane,alien" | split: "," -%}
+  {%- assign curse_temps = "13,666,−∞,??,999,4,∞" | split: "," -%}
+  {%- assign curse_levels = "5,9,7,8,8,6,∞" | split: "," -%}
+  {%- assign brand = "MeteoAbyss" -%}
+  {%- assign now_wi = curse_icons[curse] -%}
+  {%- assign now_temp = curse_temps[curse] -%}
+  {%- assign today_line = t_curse_line[curse] -%}
+  {%- assign sunrise = "??:??" -%}
+  {%- assign sunset = "??:??" -%}
+  {%- assign obs_time = "03:33" -%}
+  {%- assign top_warn = true -%}
+  {%- assign warn_name = t_curse_warn[curse] -%}
+  {%- assign warn_text = warn_name | append: " · " | append: t_level | append: " " | append: curse_levels[curse] -%}
+{%- else -%}
+  {%- capture today_line -%}{{ t_today }}: {{ today.temperatureMax }}° / {{ today.temperatureMin }}°{% if today.precipitation > 0 %} · {{ today.precipitation }} mm{% endif %}{%- endcapture -%}
+{%- endif -%}
+
+{%- comment -%}
+  Outlook, one entry per forecast day (index = position in forecast): icon class, high, low, precipitation.
+  Cursed days get the scenario's companions and a high that climbs by 111° a day to ∞.
+{%- endcomment -%}
+{%- assign d_wi = "" -%}{%- assign d_hi = "" -%}{%- assign d_lo = "" -%}{%- assign d_mm = "" -%}
+{%- for day in forecast limit: 6 -%}
+  {%- if cursed -%}
+    {%- assign k = forloop.index0 | plus: curse | modulo: curse_icons.size -%}
+    {%- assign w = curse_icons[k] -%}
+    {%- assign hi = forloop.index0 | times: 111 | plus: day.temperatureMax -%}
+    {%- if forloop.index0 == 5 -%}{%- assign hi = "∞" -%}{%- endif -%}
+    {%- assign lo = "?" -%}
+    {%- assign mm = "&nbsp;" -%}
+  {%- else -%}
+    {%- assign c = day.iconDayV2 | default: day.iconDay | plus: 0 | minus: 1 | modulo: 100 -%}
+    {%- assign w = wi_day[c] | default: "na" -%}
+    {%- assign hi = day.temperatureMax -%}
+    {%- assign lo = day.temperatureMin -%}
+    {%- if day.precipitation > 0 -%}{%- assign mm = day.precipitation | append: " mm" -%}{%- else -%}{%- assign mm = "&nbsp;" -%}{%- endif -%}
+  {%- endif -%}
+  {%- assign d_wi = d_wi | append: w | append: "|" -%}
+  {%- assign d_hi = d_hi | append: hi | append: "|" -%}
+  {%- assign d_lo = d_lo | append: lo | append: "|" -%}
+  {%- assign d_mm = d_mm | append: mm | append: "|" -%}
+{%- endfor -%}
+{%- assign d_wi = d_wi | split: "|" -%}
+{%- assign d_hi = d_hi | split: "|" -%}
+{%- assign d_lo = d_lo | split: "|" -%}
+{%- assign d_mm = d_mm | split: "|" -%}
+
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/weather-icons/2.0.12/css/weather-icons.min.css">
 <style>
   .mch-icon { display: block; width: var(--s); height: var(--s); font-size: calc(var(--s) * 0.72); line-height: var(--s); text-align: center; }
@@ -118,6 +190,10 @@
   .mch-list-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid currentColor; padding: 2px 0; width: 100%; }
   .mch-list-row > :first-child { flex: 1; min-width: 0; }
   .mch-list-row > :last-child { flex: 1; text-align: right; }
+  /* Cthulhu: Weather Icons has no glyph for him, so a line drawing in the text colour */
+  .wi-cthulhu::before { content: ""; display: inline-block; width: 1.1em; height: 1.1em; vertical-align: middle; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'><path d='M20 33L20 25A12 12 0 0 1 44 25L44 33'/><path d='M14 23C7 21,6 29,11 35'/><path d='M50 23C57 21,58 29,53 35'/><path d='M25 26L28.5 27.5'/><path d='M39 26L35.5 27.5'/><path d='M23 34C21 42,17 47,19 53'/><path d='M32 34C32 42,34 48,31 55'/><path d='M41 34C43 42,47 47,45 53'/></svg>") center / contain no-repeat;
+    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'><path d='M20 33L20 25A12 12 0 0 1 44 25L44 33'/><path d='M14 23C7 21,6 29,11 35'/><path d='M50 23C57 21,58 29,53 35'/><path d='M25 26L28.5 27.5'/><path d='M39 26L35.5 27.5'/><path d='M23 34C21 42,17 47,19 53'/><path d='M32 34C32 42,34 48,31 55'/><path d='M41 34C43 42,47 47,45 53'/></svg>") center / contain no-repeat; }
   /* full */
   .mch-full-top { width: 100%; align-items: stretch; }
   .mch-full-top .mch-now { width: 300px; }
@@ -165,6 +241,11 @@
       var x = start + h * 36e5 + offMs; // shift so UTC axis shows local time
       t.push([x, temp[h]]);
       p.push([x, precip(h)]);
+    }
+    if ({{ cursed }}) {
+      // The readings climb without end, and so does the rain.
+      t = t.map(function (d, i) { return [d[0], Math.round(d[1] + Math.pow(1.28, i) - 1)]; });
+      p = p.map(function (d, i) { return [d[0], i / 2]; });
     }
     var pMax = Math.max.apply(null, p.map(function (d) { return d[1] || 0; }));
 

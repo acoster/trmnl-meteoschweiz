@@ -4,7 +4,7 @@
     <div class="mch-now">
       <div class="mch-row">
         <i class="mch-icon mch-icon--80 wi wi-{{ now_wi }}"></i>
-        <span class="value value--xxlarge value--tnums">{{ now_temp }}°</span>
+        <span class="value {% if cursed %}value--xlarge{% else %}value--xxlarge{% endif %} value--tnums mch-hilo">{{ now_temp }}°</span>
       </div>
       {%- if top_warn %}<span class="mch-warn label label--inverted mt--1">⚠ {{ warn_text }}</span>{% endif %}
     </div>
@@ -13,9 +13,8 @@
         {%- assign wd = day.dayDate | date: "%w" | plus: 0 -%}
         <div class="mch-day">
           <span class="title title--small">{% if forloop.first %}{{ t_today }}{% else %}{{ t_days[wd] }}{% endif %}</span>
-          {%- assign c = day.iconDayV2 | default: day.iconDay | plus: 0 | minus: 1 | modulo: 100 -%}
-          <i class="mch-icon mch-icon--46 wi wi-{{ wi_day[c] | default: 'na' }}"></i>
-          <span class="value value--xsmall value--tnums mch-hilo">{{ day.temperatureMax }}° <span class="text--gray-45">{{ day.temperatureMin }}°</span></span>
+          <i class="mch-icon mch-icon--46 wi wi-{{ d_wi[forloop.index0] }}"></i>
+          <span class="value value--xsmall value--tnums mch-hilo">{{ d_hi[forloop.index0] }}° <span class="text--gray-45">{{ d_lo[forloop.index0] }}°</span></span>
         </div>
       {%- endfor -%}
     </div>
@@ -26,6 +25,6 @@
 {%- endif -%}
 
 <div class="title_bar">
-  <span class="title">MeteoSwiss</span>
+  <span class="title">{{ brand }}</span>
   <span class="instance">{{ place }}{% if has_data %} · {{ obs_time }}{% endif %}</span>
 </div>

@@ -4,9 +4,9 @@
     <div class="mch-now">
       <div class="mch-row">
         <i class="mch-icon mch-icon--110 wi wi-{{ now_wi }}"></i>
-        <span class="value value--xxxlarge value--tnums">{{ now_temp }}°</span>
+        <span class="value {% if cursed %}value--xxlarge{% else %}value--xxxlarge{% endif %} value--tnums mch-hilo">{{ now_temp }}°</span>
       </div>
-      <span class="title mch-hilo">{{ t_today }}: {{ today.temperatureMax }}° / {{ today.temperatureMin }}°{% if today.precipitation > 0 %} · {{ today.precipitation }} mm{% endif %}</span>
+      <span class="title mch-hilo">{{ today_line }}</span>
       <span class="description">☀ {{ sunrise }} – {{ sunset }}</span>
       {%- if top_warn %}<span class="mch-warn label label--inverted mt--2">⚠ {{ warn_text }}</span>{% endif %}
     </div>
@@ -22,10 +22,9 @@
       {%- assign wd = day.dayDate | date: "%w" | plus: 0 -%}
       <div class="mch-day">
         <span class="title title--small">{% if forloop.first %}{{ t_today }}{% else %}{{ t_days[wd] }}{% endif %}</span>
-        {%- assign c = day.iconDayV2 | default: day.iconDay | plus: 0 | minus: 1 | modulo: 100 -%}
-        <i class="mch-icon mch-icon--72 wi wi-{{ wi_day[c] | default: 'na' }}"></i>
-        <span class="value value--small value--tnums mch-hilo">{{ day.temperatureMax }}° <span class="text--gray-45">{{ day.temperatureMin }}°</span></span>
-        <span class="description">{% if day.precipitation > 0 %}{{ day.precipitation }} mm{% else %}&nbsp;{% endif %}</span>
+        <i class="mch-icon mch-icon--72 wi wi-{{ d_wi[forloop.index0] }}"></i>
+        <span class="value value--small value--tnums mch-hilo">{{ d_hi[forloop.index0] }}° <span class="text--gray-45">{{ d_lo[forloop.index0] }}°</span></span>
+        <span class="description">{{ d_mm[forloop.index0] }}</span>
       </div>
     {%- endfor -%}
   </div>
@@ -35,7 +34,7 @@
 {%- endif -%}
 
 <div class="title_bar">
-  <span class="title">MeteoSwiss</span>
+  <span class="title">{{ brand }}</span>
   <span class="instance">{{ place }}{% if has_data %} · {{ t_updated }} {{ obs_time }}{% endif %}</span>
 </div>
 
