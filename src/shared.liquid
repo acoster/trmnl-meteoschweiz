@@ -53,9 +53,11 @@
   Day codes 1-42, night codes 101-142 (same weather, +100). Index = code - 1 (day) or code - 101 (night).
 {%- endcomment -%}
 {%- assign wi_day = "day-sunny,day-sunny-overcast,day-cloudy,cloudy,cloudy,day-showers,day-sleet,day-snow,day-rain,day-sleet,day-snow,day-lightning,day-thunderstorm,showers,sleet,snow,rain,sleet,snow,rain,sleet,snow,thunderstorm,thunderstorm,thunderstorm,day-cloudy-high,day-fog,fog,day-showers,day-snow,day-sleet,day-showers,day-rain,day-snow,cloud,day-storm-showers,day-snow-thunderstorm,day-thunderstorm,day-snow-thunderstorm,lightning,day-lightning,day-snow-thunderstorm" | split: "," -%}
+{%- assign tone_day = "sun,sun,sun,none,none,wet,wet,wet,wet,wet,wet,storm,storm,wet,wet,wet,wet,wet,wet,wet,wet,wet,storm,storm,storm,sun,sun,none,wet,wet,wet,wet,wet,wet,none,storm,storm,storm,storm,storm,storm,storm" | split: "," -%}
+{%- assign tone_night = "none,none,none,none,none,wet,wet,wet,wet,wet,wet,storm,storm,wet,wet,wet,wet,wet,wet,wet,wet,wet,storm,storm,storm,none,none,none,wet,wet,wet,wet,wet,wet,none,storm,storm,storm,storm,storm,storm,storm" | split: "," -%}
 {%- assign wi_night = "night-clear,night-alt-partly-cloudy,night-alt-cloudy,cloudy,cloudy,night-alt-showers,night-alt-sleet,night-alt-snow,night-alt-rain,night-alt-sleet,night-alt-snow,night-alt-lightning,night-alt-thunderstorm,showers,sleet,snow,rain,sleet,snow,rain,sleet,snow,thunderstorm,thunderstorm,thunderstorm,night-alt-cloudy-high,night-fog,fog,night-alt-showers,night-alt-snow,night-alt-sleet,night-alt-showers,night-alt-rain,night-alt-snow,cloud,night-alt-storm-showers,night-alt-snow-thunderstorm,night-alt-thunderstorm,night-alt-snow-thunderstorm,lightning,night-alt-lightning,night-alt-snow-thunderstorm" | split: "," -%}
 {%- assign c = currentWeather.iconV2 | default: currentWeather.icon | plus: 0 -%}
-{%- if c > 100 -%}{%- assign i = c | minus: 101 -%}{%- assign now_wi = wi_night[i] -%}{%- else -%}{%- assign i = c | minus: 1 -%}{%- assign now_wi = wi_day[i] -%}{%- endif -%}
+{%- if c > 100 -%}{%- assign i = c | minus: 101 -%}{%- assign now_wi = wi_night[i] -%}{%- assign now_tone = tone_night[i] -%}{%- else -%}{%- assign i = c | minus: 1 -%}{%- assign now_wi = wi_day[i] -%}{%- assign now_tone = tone_day[i] -%}{%- endif -%}
 {%- assign now_wi = now_wi | default: "na" -%}
 {%- assign now_temp = currentWeather.temperature | round -%}
 {%- assign today = forecast[0] -%}
@@ -132,6 +134,11 @@
   .screen--portrait .mch-hh .mch-days { --n: 3 !important; }
   .screen--portrait .mch-hh .mch-day:nth-child(n+4) { display: none; }
   .screen--portrait .mch-hv-now { flex-direction: column; gap: 0; }
+  /* colour screens: sun yellow (outlined), storms red, rain/snow blue where the palette has blue */
+  [class*="screen--color-"] .mch-tone-sun { color: var(--text-yellow-color, #FF0); filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000); }
+  [class*="screen--color-"] .mch-tone-storm { color: var(--text-red-color, #F00); }
+  :is(.screen--color-6a, .screen--color-7a, .screen--color-12bit, .screen--color-24bit, .screen--color-full) .mch-tone-wet { color: var(--text-blue-color, #00F); }
+  [class*="screen--color-"] .mch-warn { background-color: var(--text-red-color, #F00); color: #fff; }
 </style>
 
 {%- if has_data -%}

@@ -1,7 +1,7 @@
 {%- if has_data -%}
 <div class="layout layout--col gap--space-between">
   <div class="mch-row flex--center-x w--full">
-    <i class="mch-icon mch-icon--64 wi wi-{{ now_wi }}"></i>
+    <i class="mch-icon mch-icon--64 wi wi-{{ now_wi }} mch-tone-{{ now_tone }}"></i>
     <span class="value value--xlarge value--tnums">{{ now_temp }}°</span>
   </div>
   <div class="mch-days mch-days--3">
@@ -10,7 +10,7 @@
       <div class="mch-day">
         <span class="label label--small">{{ t_days[wd] }}</span>
         {%- assign c = day.iconDayV2 | default: day.iconDay | plus: 0 | minus: 1 | modulo: 100 -%}
-        <i class="mch-icon mch-icon--36 wi wi-{{ wi_day[c] | default: 'na' }}"></i>
+        <i class="mch-icon mch-icon--36 wi wi-{{ wi_day[c] | default: 'na' }} mch-tone-{{ tone_day[c] }}"></i>
         <span class="label label--small mch-hilo">{{ day.temperatureMax }}° / {{ day.temperatureMin }}°</span>
       </div>
     {%- endfor -%}
