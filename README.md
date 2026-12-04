@@ -16,7 +16,20 @@ Supported layouts: full, half horizontal, half vertical and quadrant. Labels in 
 the official MeteoSwiss app. The `plz` parameter is the 4-digit postal code followed by `00`.
 This endpoint is undocumented, so MeteoSwiss could change it at any time.
 
-Icons: [Weather Icons](https://erikflowers.github.io/weather-icons/) (SIL OFL 1.1, loaded from cdnjs).
+### Official open data
+
+MeteoSwiss publishes [local forecasts as Open Data](https://opendatadocs.meteoswiss.ch/e-forecast-data/e4-local-forecast-data)
+(CC BY, "Source: MeteoSwiss") for about 6,000 points, postal codes included. For now it is
+bulk download only: one CSV per parameter covering every point, up to ~33 MB per hourly file.
+TRMNL needs a JSON URL for a single location, so the recipe can't use it yet. A per-location
+API (FSDI's OGC Features API) is on the [roadmap](https://opendatadocs.meteoswiss.ch/general/roadmap)
+as a beta, targeted for around February 2027. Warnings are not part of the open data.
+The migration is tracked in [#2](https://github.com/acoster/trmnl-meteoschweiz/issues/2).
+
+### Icons
+
+MeteoSwiss's own weather-symbol graphics are proprietary; only the symbol codes may be reused.
+The recipe uses [Weather Icons](https://erikflowers.github.io/weather-icons/) instead (SIL OFL 1.1, loaded from cdnjs).
 `src/shared.liquid` maps each MeteoSwiss symbol code (day 1–42, night 101–142) to a Weather Icons class.
 
 ## Install in the TRMNL web UI
@@ -34,6 +47,10 @@ trmnlp serve   # local preview at http://localhost:4567, uses .trmnlp.yml values
 trmnlp login
 trmnlp push    # creates/updates the private plugin
 ```
+
+CI (`.github/workflows/trmnl.yml`) lints and tests every push and PR, and pushes `main` to
+the TRMNL plugin when the `TRMNL_API_KEY` repository secret is set. `trmnlp push` rewrites
+`src/settings.yml` without `name`, `description` and `refresh_interval`: don't commit that.
 
 ## Files
 
