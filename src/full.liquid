@@ -1,0 +1,45 @@
+{%- if has_data -%}
+<div class="layout layout--col gap--space-between">
+  <div class="mch-row mch-full-top">
+    <div class="mch-now">
+      <div class="mch-row">
+        <i class="mch-icon mch-icon--110 wi wi-{{ now_wi }}"></i>
+        <span class="value value--xxxlarge value--tnums">{{ now_temp }}°</span>
+      </div>
+      <span class="title mch-hilo">{{ t_today }}: {{ today.temperatureMax }}° / {{ today.temperatureMin }}°{% if today.precipitation > 0 %} · {{ today.precipitation }} mm{% endif %}</span>
+      <span class="description">☀ {{ sunrise }} – {{ sunset }}</span>
+      {%- if top_warn %}<span class="mch-warn label label--inverted mt--2">⚠ {{ warn_text }}</span>{% endif %}
+    </div>
+    {%- assign chart_id = "mch-chart-full" | append_random -%}
+    <div class="flex flex--col mch-grow">
+      <span class="label label--small">{{ t_next }}</span>
+      <div id="{{ chart_id }}" class="mch-chart"></div>
+    </div>
+  </div>
+
+  <div class="mch-days mch-full-days mch-rule">
+    {%- for day in forecast limit: 6 -%}
+      {%- assign wd = day.dayDate | date: "%w" | plus: 0 -%}
+      <div class="mch-day">
+        <span class="title title--small">{% if forloop.first %}{{ t_today }}{% else %}{{ t_days[wd] }}{% endif %}</span>
+        {%- assign c = day.iconDayV2 | default: day.iconDay | plus: 0 | minus: 1 | modulo: 100 -%}
+        <i class="mch-icon mch-icon--72 wi wi-{{ wi_day[c] | default: 'na' }}"></i>
+        <span class="value value--small value--tnums mch-hilo">{{ day.temperatureMax }}° <span class="text--gray-45">{{ day.temperatureMin }}°</span></span>
+        <span class="description">{% if day.precipitation > 0 %}{{ day.precipitation }} mm{% else %}&nbsp;{% endif %}</span>
+      </div>
+    {%- endfor -%}
+  </div>
+</div>
+{%- else -%}
+<div class="layout layout--col layout--center"><span class="title">{{ t_nodata }} {{ plz }}</span></div>
+{%- endif -%}
+
+<div class="title_bar">
+  <span class="title">MeteoSwiss</span>
+  <span class="instance">{{ place }}{% if has_data %} · {{ t_updated }} {{ obs_time }}{% endif %}</span>
+</div>
+
+{%- if has_data %}
+<script src="https://code.highcharts.com/highcharts.js"></script>
+<script>meteoswissChart('{{ chart_id }}', 200);</script>
+{%- endif %}

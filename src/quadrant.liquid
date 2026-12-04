@@ -1,0 +1,26 @@
+{%- if has_data -%}
+<div class="layout layout--col gap--space-between">
+  <div class="mch-row flex--center-x w--full">
+    <i class="mch-icon mch-icon--64 wi wi-{{ now_wi }}"></i>
+    <span class="value value--xlarge value--tnums">{{ now_temp }}°</span>
+  </div>
+  <div class="mch-days mch-days--3">
+    {%- for day in forecast offset: 1 limit: 3 -%}
+      {%- assign wd = day.dayDate | date: "%w" | plus: 0 -%}
+      <div class="mch-day">
+        <span class="label label--small">{{ t_days[wd] }}</span>
+        {%- assign c = day.iconDayV2 | default: day.iconDay | plus: 0 | minus: 1 | modulo: 100 -%}
+        <i class="mch-icon mch-icon--36 wi wi-{{ wi_day[c] | default: 'na' }}"></i>
+        <span class="label label--small mch-hilo">{{ day.temperatureMax }}° / {{ day.temperatureMin }}°</span>
+      </div>
+    {%- endfor -%}
+  </div>
+</div>
+{%- else -%}
+<div class="layout layout--col layout--center"><span class="description">{{ t_nodata }} {{ plz }}</span></div>
+{%- endif -%}
+
+<div class="title_bar">
+  <span class="title">{% if top_warn %}⚠ {{ warn_name }}{% else %}MeteoSwiss{% endif %}</span>
+  <span class="instance">{{ place }}</span>
+</div>

@@ -1,0 +1,196 @@
+{%- comment -%}
+  Shared setup for every layout: settings, translations, derived values.
+  Data comes from the MeteoSwiss app API (plzDetail), exposed at the top level:
+  currentWeather, forecast, graph, warnings, warningsOverview.
+{%- endcomment -%}
+{%- assign cf = trmnl.plugin_settings.custom_fields_values -%}
+{%- assign lang = cf.language | default: "de" -%}
+{%- assign plz = cf.postal_code | default: "8001" -%}
+{%- assign place = cf.location_name | default: plz -%}
+{%- assign off_ms = trmnl.user.utc_offset | default: 3600 | times: 1000 -%}
+
+{%- case lang -%}
+  {%- when "fr" -%}
+    {%- assign t_days = "dim,lun,mar,mer,jeu,ven,sam" | split: "," -%}
+    {%- assign t_today = "Aujourd'hui" -%}
+    {%- assign t_next = "Prochaines 24 h" -%}
+    {%- assign t_updated = "Mesure" -%}
+    {%- assign t_level = "Degré" -%}
+    {%- assign t_warn = "Vent,Orages,Pluie,Neige,Routes glissantes,Gel,Avertissement,Canicule,Avalanches,Séisme,Incendies de forêt,Crues" | split: "," -%}
+    {%- assign t_warning = "Avertissement" -%}
+  {%- when "it" -%}
+    {%- assign t_days = "dom,lun,mar,mer,gio,ven,sab" | split: "," -%}
+    {%- assign t_today = "Oggi" -%}
+    {%- assign t_next = "Prossime 24 h" -%}
+    {%- assign t_updated = "Misura" -%}
+    {%- assign t_level = "Grado" -%}
+    {%- assign t_warn = "Vento,Temporali,Pioggia,Neve,Strade sdrucciolevoli,Gelo,Allerta,Canicola,Valanghe,Terremoto,Incendi boschivi,Piene" | split: "," -%}
+    {%- assign t_warning = "Allerta" -%}
+  {%- when "en" -%}
+    {%- assign t_days = "Sun,Mon,Tue,Wed,Thu,Fri,Sat" | split: "," -%}
+    {%- assign t_today = "Today" -%}
+    {%- assign t_next = "Next 24 h" -%}
+    {%- assign t_updated = "Observed" -%}
+    {%- assign t_level = "Level" -%}
+    {%- assign t_warn = "Wind,Thunderstorms,Rain,Snow,Slippery roads,Frost,Warning,Heat,Avalanches,Earthquake,Forest fire,Flood" | split: "," -%}
+    {%- assign t_warning = "Warning" -%}
+  {%- else -%}
+    {%- assign t_days = "So,Mo,Di,Mi,Do,Fr,Sa" | split: "," -%}
+    {%- assign t_today = "Heute" -%}
+    {%- assign t_next = "Nächste 24 h" -%}
+    {%- assign t_updated = "Messung" -%}
+    {%- assign t_level = "Stufe" -%}
+    {%- assign t_warn = "Wind,Gewitter,Regen,Schnee,Strassenglätte,Frost,Warnung,Hitze,Lawinen,Erdbeben,Waldbrand,Hochwasser" | split: "," -%}
+    {%- assign t_warning = "Warnung" -%}
+{%- endcase -%}
+
+{%- assign has_data = false -%}
+{%- if currentWeather.temperature and forecast.size > 0 -%}{%- assign has_data = true -%}{%- endif -%}
+{%- case lang -%}{%- when "fr" -%}{%- assign t_nodata = "Pas de données MeteoSuisse pour" -%}{%- when "it" -%}{%- assign t_nodata = "Nessun dato MeteoSvizzera per" -%}{%- when "en" -%}{%- assign t_nodata = "No MeteoSwiss data for" -%}{%- else -%}{%- assign t_nodata = "Keine MeteoSchweiz-Daten für" -%}{%- endcase -%}
+
+{%- comment -%}
+  MeteoSwiss symbol code -> Weather Icons (erikflowers.github.io/weather-icons) class.
+  Day codes 1-42, night codes 101-142 (same weather, +100). Index = code - 1 (day) or code - 101 (night).
+{%- endcomment -%}
+{%- assign wi_day = "day-sunny,day-sunny-overcast,day-cloudy,cloudy,cloudy,day-showers,day-sleet,day-snow,day-rain,day-sleet,day-snow,day-lightning,day-thunderstorm,showers,sleet,snow,rain,sleet,snow,rain,sleet,snow,thunderstorm,thunderstorm,thunderstorm,day-cloudy-high,day-fog,fog,day-showers,day-snow,day-sleet,day-showers,day-rain,day-snow,cloud,day-storm-showers,day-snow-thunderstorm,day-thunderstorm,day-snow-thunderstorm,lightning,day-lightning,day-snow-thunderstorm" | split: "," -%}
+{%- assign wi_night = "night-clear,night-alt-partly-cloudy,night-alt-cloudy,cloudy,cloudy,night-alt-showers,night-alt-sleet,night-alt-snow,night-alt-rain,night-alt-sleet,night-alt-snow,night-alt-lightning,night-alt-thunderstorm,showers,sleet,snow,rain,sleet,snow,rain,sleet,snow,thunderstorm,thunderstorm,thunderstorm,night-alt-cloudy-high,night-fog,fog,night-alt-showers,night-alt-snow,night-alt-sleet,night-alt-showers,night-alt-rain,night-alt-snow,cloud,night-alt-storm-showers,night-alt-snow-thunderstorm,night-alt-thunderstorm,night-alt-snow-thunderstorm,lightning,night-alt-lightning,night-alt-snow-thunderstorm" | split: "," -%}
+{%- assign c = currentWeather.iconV2 | default: currentWeather.icon | plus: 0 -%}
+{%- if c > 100 -%}{%- assign i = c | minus: 101 -%}{%- assign now_wi = wi_night[i] -%}{%- else -%}{%- assign i = c | minus: 1 -%}{%- assign now_wi = wi_day[i] -%}{%- endif -%}
+{%- assign now_wi = now_wi | default: "na" -%}
+{%- assign now_temp = currentWeather.temperature | round -%}
+{%- assign today = forecast[0] -%}
+
+{%- comment -%} Local HH:MM helper values (pure arithmetic, timezone-safe) {%- endcomment -%}
+{%- assign m = currentWeather.time | plus: off_ms | divided_by: 60000 | modulo: 1440 -%}
+{%- assign hh = m | divided_by: 60 | prepend: "0" | slice: -2, 2 -%}
+{%- assign mm = m | modulo: 60 | prepend: "0" | slice: -2, 2 -%}
+{%- assign obs_time = hh | append: ":" | append: mm -%}
+{%- assign m = graph.sunrise[0] | plus: off_ms | divided_by: 60000 | modulo: 1440 -%}
+{%- assign hh = m | divided_by: 60 | prepend: "0" | slice: -2, 2 -%}
+{%- assign mm = m | modulo: 60 | prepend: "0" | slice: -2, 2 -%}
+{%- assign sunrise = hh | append: ":" | append: mm -%}
+{%- assign m = graph.sunset[0] | plus: off_ms | divided_by: 60000 | modulo: 1440 -%}
+{%- assign hh = m | divided_by: 60 | prepend: "0" | slice: -2, 2 -%}
+{%- assign mm = m | modulo: 60 | prepend: "0" | slice: -2, 2 -%}
+{%- assign sunset = hh | append: ":" | append: mm -%}
+
+{%- comment -%} Highest active warning (warningsOverview: [{warnType, warnLevel}]) {%- endcomment -%}
+{%- assign top_warn = nil -%}
+{%- assign top_level = 0 -%}
+{%- for w in warningsOverview -%}
+  {%- if w.warnLevel > top_level -%}
+    {%- assign top_warn = w -%}
+    {%- assign top_level = w.warnLevel -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- if top_warn -%}
+  {%- assign wt = top_warn.warnType -%}
+  {%- assign warn_name = t_warn[wt] | default: t_warning -%}
+  {%- if wt == 6 -%}{%- assign warn_name = t_warning -%}{%- endif -%}
+  {%- assign warn_text = warn_name | append: " · " | append: t_level | append: " " | append: top_level -%}
+  {%- if warningsOverview.size > 1 -%}
+    {%- assign extra = warningsOverview.size | minus: 1 -%}
+    {%- assign warn_text = warn_text | append: " (+" | append: extra | append: ")" -%}
+  {%- endif -%}
+{%- endif -%}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/weather-icons/2.0.12/css/weather-icons.min.css">
+<style>
+  .mch-icon { display: block; width: var(--s); height: var(--s); font-size: calc(var(--s) * 0.72); line-height: var(--s); text-align: center; }
+  .mch-icon--36 { --s: 36px; }
+  .mch-icon--40 { --s: 40px; }
+  .mch-icon--46 { --s: 46px; }
+  .mch-icon--64 { --s: 64px; }
+  .mch-icon--72 { --s: 72px; }
+  .mch-icon--80 { --s: 80px; }
+  .mch-icon--90 { --s: 90px; }
+  .mch-icon--110 { --s: 110px; }
+  .mch-days--3 { --n: 3; }
+  .mch-row { display: flex; align-items: center; gap: 12px; }
+  .mch-hilo { white-space: nowrap; }
+  .mch-warn { display: inline-block; font-weight: 600; }
+  .mch-days { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 4px; width: 100%; }
+  .mch-day { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+  .mch-rule { border-top: 2px solid currentColor; padding-top: 6px; }
+  .mch-now { display: flex; flex-direction: column; justify-content: center; flex-shrink: 0; }
+  .mch-grow { flex: 1; min-width: 0; }
+  .mch-chart { width: 100%; }
+  .mch-list-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid currentColor; padding: 2px 0; width: 100%; }
+  .mch-list-row > :first-child { flex: 1; min-width: 0; }
+  .mch-list-row > :last-child { flex: 1; text-align: right; }
+  /* full */
+  .mch-full-top { width: 100%; align-items: stretch; }
+  .mch-full-top .mch-now { width: 300px; }
+  /* half horizontal */
+  .mch-hh .mch-now { width: 240px; }
+  /* portrait (480 px wide OG+ rotated, etc.) */
+  .screen--portrait .mch-full-top { flex-direction: column; }
+  .screen--portrait .mch-full-top .mch-now { width: 100%; align-items: center; }
+  .screen--portrait .mch-full-days { --n: 3 !important; row-gap: 10px; }
+  .screen--portrait .mch-hh { flex-direction: column; }
+  .screen--portrait .mch-hh .mch-now { width: auto; align-items: center; }
+  .screen--portrait .mch-hh .mch-days { --n: 3 !important; }
+  .screen--portrait .mch-hh .mch-day:nth-child(n+4) { display: none; }
+  .screen--portrait .mch-hv-now { flex-direction: column; gap: 0; }
+</style>
+
+{%- if has_data -%}
+<script>
+  // Builds a 24 h temperature + precipitation chart from the MeteoSwiss hourly graph.
+  function meteoswissChart(id, height) {
+    var fg = 'currentColor'; // follows light/dark mode
+    var start = {{ graph.start }};
+    var startLow = {{ graph.startLowResolution | default: graph.start }};
+    var nowMs = {{ currentWeather.time }};
+    var offMs = {{ off_ms }};
+    var temp = [{{ graph.temperatureMean1h | join: "," }}];
+    var p10 = [{{ graph.precipitation10m | join: "," }}];
+    var p1h = [{{ graph.precipitation1h | join: "," }}];
+
+    // Hourly precipitation: 10-minute values until startLow, hourly after.
+    var lowIdx = Math.round((startLow - start) / 36e5);
+    function precip(h) {
+      if (h < lowIdx) {
+        var s = 0;
+        for (var k = h * 6; k < h * 6 + 6 && k < p10.length; k++) s += p10[k] || 0;
+        return Math.round(s * 10) / 10;
+      }
+      var v = p1h[h - lowIdx];
+      return v == null ? null : v;
+    }
+
+    var i0 = Math.max(0, Math.floor((nowMs - start) / 36e5));
+    var t = [], p = [];
+    for (var h = i0; h < i0 + 25 && h < temp.length; h++) {
+      var x = start + h * 36e5 + offMs; // shift so UTC axis shows local time
+      t.push([x, temp[h]]);
+      p.push([x, precip(h)]);
+    }
+    var pMax = Math.max.apply(null, p.map(function (d) { return d[1] || 0; }));
+
+    Highcharts.chart(id, {
+      chart: { height: height, animation: false, backgroundColor: 'transparent', spacing: [6, 4, 4, 4], style: { fontFamily: 'inherit' } },
+      title: { text: null }, credits: { enabled: false }, legend: { enabled: false },
+      tooltip: { enabled: false },
+      time: { useUTC: true },
+      plotOptions: { series: { animation: false, enableMouseTracking: false, states: { hover: { enabled: false } } } },
+      xAxis: {
+        type: 'datetime', tickInterval: 6 * 36e5, lineColor: fg, tickColor: fg,
+        labels: { format: '{value:%H}h', style: { color: fg, fontSize: '15px' } }
+      },
+      yAxis: [{
+        title: { text: null }, gridLineColor: '#999', gridLineDashStyle: 'Dot',
+        allowDecimals: false, tickAmount: 4,
+        labels: { format: '{value}°', style: { color: fg, fontSize: '15px' } }
+      }, {
+        title: { text: null }, opposite: true, min: 0, max: Math.max(2, pMax * 1.2),
+        gridLineWidth: 0, labels: { enabled: pMax > 0, format: '{value}', style: { color: '#555', fontSize: '13px' } }
+      }],
+      series: [
+        { type: 'column', yAxis: 1, data: p, color: '#888', borderWidth: 0, pointPadding: 0.05, groupPadding: 0 },
+        { type: 'spline', yAxis: 0, data: t, color: fg, lineWidth: 4, marker: { enabled: false } }
+      ]
+    });
+  }
+</script>
+{%- endif -%}

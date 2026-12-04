@@ -1,0 +1,9 @@
+---
+# Local dev config for trmnlp (not uploaded)
+watch:
+  - src
+custom_fields:
+  postal_code: '8001'
+  location_name: Zürich
+  language: de
+time_zone: Europe/Zurich

@@ -1,0 +1,29 @@
+{%- if has_data -%}
+<div class="layout layout--col gap--space-between">
+  <div class="flex flex--col flex--center-x w--full">
+    <div class="mch-row mch-hv-now">
+      <i class="mch-icon mch-icon--90 wi wi-{{ now_wi }}"></i>
+      <span class="value value--xxlarge value--tnums">{{ now_temp }}°</span>
+    </div>
+    {%- if top_warn %}<span class="mch-warn label label--inverted mt--1">⚠ {{ warn_text }}</span>{% endif %}
+  </div>
+  <div class="flex flex--col w--full">
+    {%- for day in forecast limit: 5 -%}
+      {%- assign wd = day.dayDate | date: "%w" | plus: 0 -%}
+      <div class="mch-list-row">
+        <span class="title title--small">{% if forloop.first %}{{ t_today }}{% else %}{{ t_days[wd] }}{% endif %}</span>
+        {%- assign c = day.iconDayV2 | default: day.iconDay | plus: 0 | minus: 1 | modulo: 100 -%}
+        <i class="mch-icon mch-icon--40 wi wi-{{ wi_day[c] | default: 'na' }}"></i>
+        <span class="value value--xsmall value--tnums mch-hilo">{{ day.temperatureMax }}° <span class="text--gray-45">{{ day.temperatureMin }}°</span></span>
+      </div>
+    {%- endfor -%}
+  </div>
+</div>
+{%- else -%}
+<div class="layout layout--col layout--center"><span class="title">{{ t_nodata }} {{ plz }}</span></div>
+{%- endif -%}
+
+<div class="title_bar">
+  <span class="title">MeteoSwiss</span>
+  <span class="instance">{{ place }}</span>
+</div>

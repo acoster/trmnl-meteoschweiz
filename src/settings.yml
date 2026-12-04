@@ -1,0 +1,36 @@
+---
+strategy: polling
+name: MeteoSwiss
+description: Swiss forecast by MeteoSwiss
+polling_verb: get
+polling_url: https://app-prod-ws.meteoswiss-app.ch/v1/plzDetail?plz={{ postal_code }}00
+polling_headers: ''
+polling_body: ''
+no_screen_padding: 'no'
+dark_mode: 'no'
+refresh_interval: 30
+custom_fields:
+- keyname: author_bio
+  field_type: author_bio
+  name: About this plugin
+  description: Local forecast for any Swiss postal code, using data from MeteoSwiss (Federal Office of Meteorology and Climatology). Shows current temperature, a 24-hour temperature and precipitation chart, a 6-day outlook and active warnings. Source code and issues on <a href="https://github.com/acoster/trmnl-meteoschweiz" class="underline">GitHub</a>
+- keyname: postal_code
+  field_type: string
+  name: Postal code
+  description: 4-digit Swiss postal code (PLZ / NPA), e.g. 8001 for Zürich or 1201 for Genève.
+  placeholder: '8001'
+  default: '8001'
+- keyname: location_name
+  field_type: string
+  name: Location name
+  description: Shown in the title bar. Leave empty to show the postal code.
+  optional: true
+- keyname: language
+  field_type: select
+  name: Language
+  options:
+  - Deutsch: de
+  - Français: fr
+  - Italiano: it
+  - English: en
+  default: de
