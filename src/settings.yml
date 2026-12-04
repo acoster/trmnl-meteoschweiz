@@ -1,14 +1,18 @@
 ---
 strategy: polling
-name: MeteoSwiss
-description: Swiss forecast by MeteoSwiss
-polling_verb: get
-polling_url: https://app-prod-ws.meteoswiss-app.ch/v1/plzDetail?plz={{ postal_code }}00
-polling_headers: ''
-polling_body: ''
 no_screen_padding: 'no'
 dark_mode: 'no'
-refresh_interval: 30
+static_data:
+polling_verb: get
+framework_version:
+serverless_language:
+refresh_interval_floor:
+polling_url: https://app-prod-ws.meteoswiss-app.ch/v1/plzDetail?plz={{ postal_code }}00
+polling_headers:
+polling_body:
+id: 560147
+oauth_enabled: 'false'
+oauth_pkce_enabled: 'no'
 custom_fields:
 - keyname: author_bio
   field_type: author_bio
@@ -34,3 +38,6 @@ custom_fields:
   - Italiano: it
   - English: en
   default: de
+name: MeteoSwiss
+description: Swiss forecast by MeteoSwiss
+refresh_interval: 30
