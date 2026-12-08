@@ -11,6 +11,25 @@ RSpec.describe 'MeteoSwiss' do
 
   it_behaves_like 'a publishable recipe'
 
+  describe 'warnings' do
+    # Level 2 keeps the black label; 3 is orange and 4–5 red on colour screens.
+    { 2 => 'Stufe 2', 3 => 'Stufe 3', 4 => 'Stufe 4', 5 => 'Stufe 5' }.each do |level, text|
+      context "when a level #{level} warning is active" do
+        let(:mocks) do
+          data = fixture.merge('warningsOverview' => [{ 'warnType' => 0, 'warnLevel' => level }])
+          { 'https://app-prod-ws.meteoswiss-app.ch/*' => { json: data } }
+        end
+
+        %w[full half_horizontal half_vertical].each do |view|
+          it "draws the #{view} view" do
+            expect(trmnl.render(view:, device: 'og_png', mocks:, custom_fields:))
+              .to have_no_problems.and(have_no_overlapping_text).and(have_no_cut_text).and(have_text(text))
+          end
+        end
+      end
+    end
+  end
+
   describe 'cursed mode' do
     scenarios = %w[frogs brimstone eternal-night stars-aligned meteors lake cthulhu]
     slot_ms = 600_000

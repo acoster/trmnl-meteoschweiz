@@ -8,7 +8,7 @@
       </div>
       <span class="title mch-hilo">{{ today_line }}</span>
       <span class="description">☀ {{ sunrise }} – {{ sunset }}</span>
-      {%- if top_warn %}<span class="mch-warn label label--inverted mt--2">⚠ {{ warn_text }}</span>{% endif %}
+      {%- if top_warn %}<span class="mch-warn{{ warn_class }} label label--inverted mt--2">⚠ {{ warn_text }}</span>{% endif %}
     </div>
     {%- assign chart_id = "mch-chart-full" | append_random -%}
     <div class="flex flex--col mch-grow">
