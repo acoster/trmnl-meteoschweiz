@@ -6,7 +6,8 @@ MeteoSwiss data:
 - current temperature and weather symbol, today's high/low, sunrise/sunset
 - 24-hour temperature curve with hourly precipitation bars (full layout)
 - 6-day outlook
-- highest active MeteoSwiss / natural-hazard warning (avalanche, forest fire, wind…)
+- highest active MeteoSwiss / natural-hazard warning (avalanche, forest fire, wind…), orange at level 3 and
+  red at levels 4–5 on colour screens
 
 Supported layouts: full, half horizontal, half vertical and quadrant. Labels in DE / FR / IT / EN.
 

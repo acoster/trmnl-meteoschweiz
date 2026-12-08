@@ -101,6 +101,16 @@
     {%- assign warn_text = warn_text | append: " (+" | append: extra | append: ")" -%}
   {%- endif -%}
 {%- endif -%}
+{%- comment -%}
+  Warning label colour, after the MeteoSwiss scale: 3 considerable = orange, 4 high and 5 very high = red.
+  Only colour screens show it (see .mch-warn--* below); grayscale ones keep the black label.
+{%- endcomment -%}
+{%- assign warn_class = "" -%}
+{%- if top_level >= 4 -%}
+  {%- assign warn_class = " mch-warn--red" -%}
+{%- elsif top_level == 3 -%}
+  {%- assign warn_class = " mch-warn--orange" -%}
+{%- endif -%}
 
 {%- comment -%}
   Cursed mode: on roughly 1 screen in N (N = the cursed_mode setting), an eldritch forecast replaces the real one.
@@ -132,6 +142,7 @@
   {%- assign top_warn = true -%}
   {%- assign warn_name = t_curse_warn[curse] -%}
   {%- assign warn_text = warn_name | append: " · " | append: t_level | append: " " | append: curse_levels[curse] -%}
+  {%- assign warn_class = " mch-warn--red" -%}
 {%- else -%}
   {%- capture today_line -%}{{ t_today }}: {{ today.temperatureMax }}° / {{ today.temperatureMin }}°{% if today.precipitation > 0 %} · {{ today.precipitation }} mm{% endif %}{%- endcapture -%}
 {%- endif -%}
@@ -181,6 +192,11 @@
   .mch-row { display: flex; align-items: center; gap: 12px; }
   .mch-hilo { white-space: nowrap; }
   .mch-warn { display: inline-block; font-weight: 600; }
+  /* Colour screens only: the framework maps red/orange to each panel's palette and picks a readable ink */
+  .screen[class*="screen--color-"] .mch-warn--orange { background-color: var(--theme-bg-orange-color, var(--bg-orange-color));
+    background-image: var(--theme-bg-orange-image, var(--bg-orange-image, none)); color: var(--theme-bg-orange-ink, var(--bg-orange-ink)); }
+  .screen[class*="screen--color-"] .mch-warn--red { background-color: var(--theme-bg-red-color, var(--bg-red-color));
+    background-image: var(--theme-bg-red-image, var(--bg-red-image, none)); color: var(--theme-bg-red-ink, var(--bg-red-ink)); }
   .mch-days { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 4px; width: 100%; }
   .mch-day { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
   .mch-rule { border-top: 2px solid currentColor; padding-top: 6px; }

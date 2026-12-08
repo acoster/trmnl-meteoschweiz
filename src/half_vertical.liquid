@@ -5,7 +5,7 @@
       <i class="mch-icon mch-icon--90 wi wi-{{ now_wi }}"></i>
       <span class="value {% if cursed %}value--xlarge{% else %}value--xxlarge{% endif %} value--tnums mch-hilo">{{ now_temp }}°</span>
     </div>
-    {%- if top_warn %}<span class="mch-warn label label--inverted mt--1">⚠ {{ warn_text }}</span>{% endif %}
+    {%- if top_warn %}<span class="mch-warn{{ warn_class }} label label--inverted mt--1">⚠ {{ warn_text }}</span>{% endif %}
   </div>
   <div class="flex flex--col w--full">
     {%- for day in forecast limit: 5 -%}
