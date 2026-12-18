@@ -84,3 +84,7 @@ trmnlp test --report report  # plus a page of every screen drawn (report/index.h
 ```
 
 `tests/fixtures/zurich.json` is a saved API response used as the mock.
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE).
